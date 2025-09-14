@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منصة دَرب</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+  </style>
+</head>
+<body class="bg-neutral-900 text-neutral-50 min-h-screen flex flex-col">
+
+  <!-- الهيدر -->
+  <header class="bg-neutral-900 border-b border-neutral-800 p-4">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold">منصة دَرب</h1>
+      <nav>
+        <a href="#features" class="mx-3 hover:text-blue-400">المميزات</a>
+        <a href="#about" class="mx-3 hover:text-blue-400">عن المنصة</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- البطل -->
+  <section class="flex-1 flex flex-col items-center justify-center text-center p-8">
+    <h2 class="text-4xl font-bold mb-4">طور مستواك في اختبار القدرات</h2>
+    <p class="text-neutral-300 text-lg max-w-2xl mb-6">
+      منصة شاملة للاختبارات المحاكية، التدريب على الدروس الكمية واللفظية، وبنك أسئلة ضخم يساعدك على تحقيق أعلى الدرجات.
+    </p>
+    <a href="dashboard.html" class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg text-lg font-semibold">
+      ابدأ الآن
+    </a>
+  </section>
+
+  <!-- المميزات -->
+  <section id="features" class="bg-neutral-800 py-12">
+    <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
+      <div class="p-6 bg-neutral-900 rounded-xl shadow">
+        <h3 class="text-xl font-bold mb-2">اختبارات محاكية</h3>
+        <p class="text-neutral-400">نماذج مشابهة للاختبار الفعلي لقياس مستواك.</p>
+      </div>
+      <div class="p-6 bg-neutral-900 rounded-xl shadow">
+        <h3 class="text-xl font-bold mb-2">تدريب شامل</h3>
+        <p class="text-neutral-400">دروس مقسمة على الكمي واللفظي مع شروحات وأسئلة.</p>
+      </div>
+      <div class="p-6 bg-neutral-900 rounded-xl shadow">
+        <h3 class="text-xl font-bold mb-2">بنك أسئلة ضخم</h3>
+        <p class="text-neutral-400">أكثر من 400 سؤال متنوع للتدريب المستمر.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-neutral-900 border-t border-neutral-800 text-center py-4">
+    <p class="text-neutral-400">© 2025 منصة القدرات. جميع الحقوق محفوظة.</p>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>لوحة التحكم — منصة القدرات</title>
+
+  <!-- IBM Plex Sans Arabic -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root{
+      --main-bg: #030409;     /* كامل داكن جداً */
+      --card-bg: #071122;     /* بطاقات داكنة قليلاً */
+      --muted: #9fb3b2;
+      --accent: #06b6a4;
+      --text: #E6F2F1;
+    }
+    html,body{height:100%}
+    body{
+      margin:0; padding:0;
+      font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
+      background: var(--main-bg);
+      color: var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.6;
+    }
+
+    /* layout */
+    header{background:var(--main-bg);border-bottom:1px solid rgba(255,255,255,0.03);position:sticky;top:0;z-index:40}
+    .container{max-width:1100px;margin:0 auto;padding:18px}
+    a.nav-link{color:var(--muted);text-decoration:none}
+    a.nav-link.active{color:var(--accent);font-weight:600}
+
+    /* cards */
+    .card{background:var(--card-bg);border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.02)}
+    .btn { background:transparent;border:1px solid rgba(255,255,255,0.06); padding:8px 12px;border-radius:10px; color:var(--text); cursor:pointer }
+    .btn--accent { background:var(--accent); color:#021010; border:0 }
+    .small-meta{color:var(--muted);font-size:13px}
+
+    /* questions */
+    .question{margin-bottom:12px;border-radius:10px;padding:12px;border:1px solid rgba(255,255,255,0.03)}
+    .option{display:block;text-align:right;padding:10px;border-radius:8px;margin-top:8px;border:1px solid rgba(255,255,255,0.03);cursor:pointer}
+    .option.correct{background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.35)}
+    .option.wrong{background:rgba(239,68,68,0.10);border-color:rgba(239,68,68,0.35)}
+    .option.disabled{opacity:0.7;pointer-events:none}
+
+    /* responsive */
+    @media (min-width:880px){
+      .grid-2{display:grid;grid-template-columns:320px 1fr;gap:18px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div style="width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#0b9284);display:flex;align-items:center;justify-content:center;font-weight:700;color:#021010">ق</div>
+        <div>
+          <div style="font-weight:700;font-size:18px">منصة القدرات</div>
+          <div class="small-meta">اختبارات محاكية · تدريب كمي ولفظي · بنك أسئلة</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-6">
+        <a href="#" class="nav-link" data-target="home">الرئيسية</a>
+        <a href="#" class="nav-link" data-target="tests">الاختبارات</a>
+        <a href="#" class="nav-link" data-target="training">التدريب</a>
+        <a href="#" class="nav-link" data-target="questions">بنك الأسئلة</a>
+        <a href="#" class="nav-link" data-target="account">الحساب</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:22px;padding-bottom:60px">
+    <div class="grid-2">
+      <!-- sidebar -->
+      <aside>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:8px">القائمة السريعة</div>
+          <div class="small-meta">انتقل سريعاً لما تريد</div>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+            <button class="btn" data-go="tests">ابدأ اختبار محاكي</button>
+            <button class="btn" data-go="training">اذهب للتدريب</button>
+            <button class="btn" data-go="questions">بنك الأسئلة</button>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card" id="progressCard">
+          <div style="font-weight:700;margin-bottom:6px">سجل التقدّم</div>
+          <div class="small-meta" id="progressSummary">لا توجد نتائج حتى الآن.</div>
+        </div>
+      </aside>
+
+      <!-- main content -->
+      <section>
+        <!-- Home -->
+        <section id="home" class="card" aria-hidden="false">
+          <h2 style="font-size:20px;margin:0 0 8px 0">مرحباً بك 👋</h2>
+          <p class="small-meta">هذه لوحتك: ابدأ باختيار درس أو اختبار، أو افتح بنك الأسئلة لتدريب مخصص.</p>
+          <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap">
+            <button class="btn btn--accent" id="startQuickMock">ابدأ محاكي قصير (10 أسئلة)</button>
+            <button class="btn" id="openAllQuestions">عرض بنك الأسئلة</button>
+          </div>
+        </section>
+
+        <div style="height:14px"></div>
+
+        <!-- Tests -->
+        <section id="tests" class="card" style="display:none">
+          <h3 style="margin-top:0">الاختبارات المحاكية</h3>
+          <p class="small-meta">اختبارات زمنية مُحاكاة مع حفظ النتائج.</p>
+
+          <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="card">
+              <div style="font-weight:700">محاكي كامل</div>
+              <div class="small-meta">مدة: 180 دقيقة</div>
+              <div style="margin-top:12px"><button class="btn btn--accent start-mock" data-mock="full">ابدأ</button></div>
+            </div>
+            <div class="card">
+              <div style="font-weight:700">محاكي لفظي</div>
+              <div class="small-meta">مدة: 60 دقيقة</div>
+              <div style="margin-top:12px"><button class="btn btn--accent start-mock" data-mock="verbal">ابدأ</button></div>
+            </div>
+          </div>
+        </section>
+
+        <div style="height:14px"></div>
+
+        <!-- Training -->
+        <section id="training" class="card" style="display:none">
+          <h3 style="margin-top:0">التدريب — الدروس</h3>
+          <div class="small-meta">اختر درساً لعرض أسئلته (كل درس له بنك منفصل).</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+            <!-- Quant lessons -->
+            <div>
+              <div style="font-weight:700;margin-bottom:8px">الدروس الكمية</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn start-lesson" data-lesson="quant.q1">الجبر والمعادلات</button>
+                <button class="btn start-lesson" data-lesson="quant.q2">الهندسة والزوايا</button>
+                <button class="btn start-lesson" data-lesson="quant.q3">الإحصاء والاحتمال</button>
+                <button class="btn start-lesson" data-lesson="quant.q4">النسب والتناسب</button>
+              </div>
+            </div>
+
+            <!-- Verbal lessons -->
+            <div>
+              <div style="font-weight:700;margin-bottom:8px">الدروس اللفظية</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <button class="btn start-lesson" data-lesson="verb.v1">المفردات</button>
+                <button class="btn start-lesson" data-lesson="verb.v2">الفهم القرائي</button>
+                <button class="btn start-lesson" data-lesson="verb.v3">المرادفات والتعارضات</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div style="height:14px"></div>
+
+        <!-- Questions area (dynamic) -->
+        <section id="questions" class="card" style="display:none">
+          <h3 style="margin-top:0">بنك الأسئلة</h3>
+          <div class="small-meta">الأسئلة مُقسمة حسب الدروس. يمكنك الإجابة ورؤية النتيجة فورياً.</div>
+
+          <div id="question-area" style="margin-top:12px"></div>
+          <div id="question-actions" style="margin-top:12px;display:flex;gap:8px">
+            <button class="btn" id="exportResults">تصدير النتائج (JSON)</button>
+            <button class="btn" id="clearResults">مسح السجل</button>
+          </div>
+        </section>
+
+        <div style="height:14px"></div>
+
+        <!-- Account (simple) -->
+        <section id="account" class="card" style="display:none">
+          <h3 style="margin-top:0">الحساب</h3>
+          <p class="small-meta">ميزة الحسابات متاحة لاحقاً. الآن يتم حفظ التقدّم محلياً على الجهاز.</p>
+        </section>
+
+      </section>
+    </div>
+  </main>
+
+  <footer class="container small-meta" style="padding-bottom:24px">© <span id="year"></span> منصة القدرات — جميع الحقوق محفوظة</footer>
+
+  <script>
+    // ============================
+    // بنية بنك الأسئلة (قابلة للتوسيع بسهولة)
+    // لاحقاً تقدر تستورد JSON كبير هنا (400+ سؤال) بدل الكتابة اليدوية
+    // format: QUESTIONS.category.lesson = [ { text, choices:[], correct: index } ]
+    // ============================
+    const QUESTIONS = {
+      quant: {
+        q1: [
+          { text: "إذا كانت x + 3 = 8، فما قيمة x؟", choices: ["3", "5", "-5", "8"], correct: 1 },
+          { text: "المتوسط الحسابي للأعداد 4 و6 و x = 8، فما قيمة x؟", choices: ["14", "12", "10"], correct: 0 },
+          { text: "ما ناتج 7 × 8؟", choices: ["54","56","58","49"], correct: 1 }
+        ],
+        q2: [
+          { text: "مجموع زوايا المثلث يساوي؟", choices: ["90°", "180°", "360°"], correct: 1 },
+          { text: "زاويتان متكاملتان مجموعهما؟", choices: ["90°","180°","360°"], correct: 1 }
+        ],
+        q3: [
+          { text: "احتمال وقوع حدث بالتجربة العادلة مع احتمالات 0.2 و0.3 و0.5، مجموع الاحتمالات =؟", choices:["1","0.8","0.5"], correct: 0 }
+        ],
+        q4: [
+          { text: "إذا كانت السرعة 60 كم/س والوقت 2 س كم المسافة؟", choices:["120 كم","100 كم","60 كم"], correct: 0 }
+        ]
+      },
+      verb: {
+        v1: [
+          { text: "ما معنى كلمة 'استباقي'؟", choices:["متأخر","مبادر","محايد"], correct: 1 },
+          { text: "كلمة 'وفير' أقرب معانيها:", choices:["قليل","كثير","ضيق"], correct: 1 }
+        ],
+        v2: [
+          { text: "أسرع طريقة لتحسين الفهم القرائي هي:", choices:["القراءة ببطء","القراءة السريعة مع الخلاصة","حفظ النصوص فقط"], correct: 1 }
+        ],
+        v3: [
+          { text: "المرادف لكلمة 'شحيح' هو:", choices:["بخيل","سخي","كريم"], correct: 0 }
+        ]
+      }
+    };
+
+    // ============================
+    // helpers & state
+    // ============================
+    const sections = ["home","tests","training","questions","account"];
+    const navLinks = document.querySelectorAll('a.nav-link');
+    const startLessonBtns = document.querySelectorAll('.start-lesson');
+    const startMockBtns = document.querySelectorAll('.start-mock');
+    const goBtns = document.querySelectorAll('[data-go]');
+    const questionArea = document.getElementById('question-area');
+    const progressCard = document.getElementById('progressSummary');
+    const YEAR = document.getElementById('year'); YEAR.textContent = new Date().getFullYear();
+
+    // store results in localStorage under this key
+    const STORAGE_KEY = 'qudrat_results_v2';
+
+    // init
+    function init() {
+      // nav links
+      navLinks.forEach(a=>{
+        a.addEventListener('click', (e)=>{
+          e.preventDefault();
+          const target = a.dataset.target;
+          showSection(target);
+          navLinks.forEach(x=>x.classList.remove('active')); a.classList.add('active');
+        });
+      });
+
+      // quick go buttons in sidebar
+      goBtns.forEach(b => b.addEventListener('click', ()=> {
+        showSection(b.dataset.go);
+        // also activate nav link if exists
+        navLinks.forEach(x => { if(x.dataset.target === b.dataset.go) { x.classList.add('active'); } else x.classList.remove('active')});
+      }));
+
+      // lesson buttons
+      startLessonBtns.forEach(b => b.addEventListener('click', ()=> {
+        const lessonKey = b.dataset.lesson; // e.g. "quant.q1"
+        loadLesson(lessonKey);
+        showSection('questions');
+        navLinks.forEach(x=>x.classList.remove('active')); document.querySelector('a[data-target=\"questions\"]').classList.add('active');
+      }));
+
+      // mock start
+      startMockBtns.forEach(b => b.addEventListener('click', ()=> {
+        const mock = b.dataset.mock;
+        startMock(mock);
+      }));
+
+      // start quick mock
+      document.getElementById('startQuickMock').addEventListener('click', ()=> {
+        startQuickMock(10);
+      });
+
+      document.getElementById('openAllQuestions').addEventListener('click', ()=> {
+        showAllLessons();
+        showSection('questions');
+      });
+
+      document.getElementById('exportResults').addEventListener('click', ()=> {
+        const data = localStorage.getItem(STORAGE_KEY) || '[]';
+        const blob = new Blob([data], {type:'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'qudrat_results.json'; a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('clearResults').addEventListener('click', ()=> {
+        if(confirm('هل تريد مسح سجل النتائج المخزن محلياً؟')) {
+          localStorage.removeItem(STORAGE_KEY);
+          updateProgressSummary();
+        }
+      });
+
+      // load initial progress
+      updateProgressSummary();
+
+      // show home by default
+      showSection('home');
+      // mark nav home active
+      navLinks.forEach(x=>x.classList.remove('active'));
+      document.querySelector('a[data-target=\"home\"]').classList.add('active');
+    }
+
+    // show/hide sections
+    function showSection(id) {
+      sections.forEach(s => {
+        const el = document.getElementById(s);
+        if(!el) return;
+        el.style.display = (s === id ? '' : 'none');
+      });
+      // clear question area when leaving
+      if(id !== 'questions') {
+        questionArea.innerHTML = '';
+      }
+    }
+
+    // load a lesson by key like "quant.q1" or "verb.v1"
+    function loadLesson(key) {
+      const [cat, lesson] = key.split('.');
+      const arr = (QUESTIONS[cat] && QUESTIONS[cat][lesson]) ? QUESTIONS[cat][lesson] : [];
+      renderQuestionSet(arr, {title: `${cat === 'quant' ? 'كمي' : 'لفظي'} — ${lesson}` , sourceKey: key});
+    }
+
+    // show all lessons (index view)
+    function showAllLessons() {
+      questionArea.innerHTML = '';
+      // iterate categories
+      Object.keys(QUESTIONS).forEach(cat => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.marginBottom = '10px';
+        const title = document.createElement('div');
+        title.style.fontWeight = '700';
+        title.textContent = (cat === 'quant' ? 'دروس الكمي' : 'دروس اللفظي');
+        card.appendChild(title);
+
+        Object.keys(QUESTIONS[cat]).forEach(lesson => {
+          const li = document.createElement('div');
+          li.style.display = 'flex';
+          li.style.justifyContent = 'space-between';
+          li.style.alignItems = 'center';
+          li.style.marginTop = '8px';
+          li.innerHTML = `<div class="small-meta">${lesson} — ${QUESTIONS[cat][lesson].length} سؤال</div>`;
+          const btn = document.createElement('button');
+          btn.className = 'btn';
+          btn.textContent = 'ابدأ';
+          btn.addEventListener('click', ()=> {
+            loadLesson(cat + '.' + lesson);
+          });
+          li.appendChild(btn);
+          card.appendChild(li);
+        });
+        questionArea.appendChild(card);
+      });
+    }
+
+    // render a set of questions (interactive)
+    function renderQuestionSet(questionsArray, meta = {}) {
+      questionArea.innerHTML = '';
+      if(!Array.isArray(questionsArray) || questionsArray.length === 0) {
+        questionArea.innerHTML = '<div class="small-meta">لا توجد أسئلة في هذا الدرس حالياً.</div>';
+        return;
+      }
+
+      const heading = document.createElement('div');
+      heading.style.fontWeight='700';
+      heading.style.marginBottom='10px';
+      heading.textContent = meta.title || 'أسئلة الدرس';
+      questionArea.appendChild(heading);
+
+      // container for result tracking
+      const results = { total: questionsArray.length, correct: 0 };
+
+      // for each question create UI
+      questionsArray.forEach((q, idx) => {
+        const qWrap = document.createElement('div');
+        qWrap.className = 'question';
+        qWrap.innerHTML = `<div style="font-weight:600;margin-bottom:6px">س${idx+1}. ${q.text}</div>`;
+        q.choices.forEach((ch, cidx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option';
+          btn.textContent = ch;
+          btn.type = 'button';
+          btn.addEventListener('click', function handler(){
+            // disable all sibling options
+            const siblings = qWrap.querySelectorAll('.option');
+            siblings.forEach(s=> s.classList.add('disabled'));
+            // show result
+            if(cidx === q.correct) {
+              btn.classList.add('correct');
+              results.correct += 1;
+            } else {
+              btn.classList.add('wrong');
+              // highlight correct one
+              siblings.forEach(s=> {
+                // find the correct by comparing text (safe because choices are internal)
+                if(s.textContent === q.choices[q.correct]) s.classList.add('correct');
+              });
+            }
+            // save immediate single-question progress
+            saveResult({ date: new Date().toISOString(), lesson: meta.sourceKey || 'unknown', questionIndex: idx, correct: cidx === q.correct ? 1 : 0 });
+            // remove handler to avoid double-count
+            btn.removeEventListener('click', handler);
+          });
+          qWrap.appendChild(btn);
+        });
+        questionArea.appendChild(qWrap);
+      });
+
+      // show summary button
+      const summaryBtn = document.createElement('div');
+      summaryBtn.style.marginTop = '12px';
+      summaryBtn.innerHTML = `<button class="btn btn--accent" id="finishLesson">انتهاء الدرس — احسب النتيجة</button>`;
+      questionArea.appendChild(summaryBtn);
+      document.getElementById('finishLesson').addEventListener('click', ()=> {
+        const scorePercent = Math.round((results.correct / results.total) * 100);
+        alert('النتيجة: ' + results.correct + ' / ' + results.total + ' — ' + scorePercent + '%');
+        // store lesson summary
+        saveResult({ date: new Date().toISOString(), lesson: meta.sourceKey || 'unknown', total: results.total, correct: results.correct, score: scorePercent, summary: true });
+        updateProgressSummary();
+      });
+    }
+
+    // Start a "mock" test (simple example: gather N random questions across categories)
+    function startQuickMock(n = 10) {
+      // gather all questions
+      const pool = [];
+      Object.keys(QUESTIONS).forEach(cat => {
+        Object.keys(QUESTIONS[cat]).forEach(lesson => {
+          QUESTIONS[cat][lesson].forEach(q => pool.push(q));
+        });
+      });
+      // shuffle & take n
+      shuffleArray(pool);
+      const subset = pool.slice(0, n);
+      renderQuestionSet(subset, { title: 'محاكي سريع — ' + n + ' سؤال', sourceKey: 'mock.quick' });
+      showSection('questions');
+      navLinks.forEach(x=>x.classList.remove('active'));
+      document.querySelector('a[data-target=\"questions\"]').classList.add('active');
+    }
+
+    // a bit more advanced mock starter (could be timed)
+    function startMock(kind) {
+      if(kind === 'full') {
+        alert('ميزة المحاكي الكامل: ستُنجز لاحقاً مع توقيت وحفظ تفصيلي (قيد التطوير). حالياً تم تشغيل محاكي سريع كبديل.');
+        startQuickMock(30);
+      } else if(kind === 'verbal') {
+        // collect only verbal questions
+        const pool = [];
+        Object.keys(QUESTIONS.verb).forEach(lesson => QUESTIONS.verb[lesson].forEach(q => pool.push(q)));
+        shuffleArray(pool);
+        renderQuestionSet(pool.slice(0, 20), { title: 'محاكي لفظي — 20 سؤال', sourceKey: 'mock.verbal' });
+        showSection('questions');
+      }
+    }
+
+    // util: shuffle
+    function shuffleArray(a) {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+    }
+
+    // save result to localStorage (append)
+    function saveResult(record) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        arr.push(record);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      } catch(e) {
+        console.error('خطأ في حفظ النتيجة:', e);
+      }
+    }
+
+    // update summary shown in sidebar
+    function updateProgressSummary() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        if(!arr.length) {
+          progressCard.textContent = 'لا توجد نتائج حتى الآن.';
+          return;
+        }
+        const attempts = arr.filter(r=> r.summary).length;
+        const last = arr[arr.length - 1];
+        progressCard.innerHTML = `محاولات: ${arr.length} — اختبارات كاملة: ${attempts} <br>آخر نتيجة: ${last.score ? last.score + '%' : (last.correct !== undefined ? (Math.round((last.correct / (last.total||1))*100) + '%') : '-') }`;
+      } catch(e) {
+        progressCard.textContent = 'خطأ في قراءة السجل.';
+      }
+    }
+
+    // on load
+    init();
+  </script>
+</body>
+</html>
